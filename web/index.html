@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StyleLens</title>
+<style>
+:root{--ink:#1c1716;--soft:#756b67;--line:#eae3df;--bg:#faf7f5;--card:#fff;--accent:#a92f1b;--accent2:#e0653f;--tint:#fbeae5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #f0a58f;outline-offset:2px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:12px 28px}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.5px;white-space:nowrap}.logo span{color:var(--accent)}
+.textbar{flex:1;max-width:520px;margin:0 auto;display:flex;background:#f3eeeb;border-radius:40px;padding:4px}
+.textbar input{flex:1;border:0;background:transparent;padding:7px 14px;min-width:0;outline:none}
+.textbar button{background:var(--ink);color:#fff;border-radius:30px;padding:7px 18px;font-size:14px}
+.favbtn{border:1px solid var(--line);border-radius:30px;padding:8px 15px;font-size:14px;white-space:nowrap}
+.favbtn.on{background:var(--tint);border-color:var(--accent)}
+.hero{margin:22px 28px 0;border-radius:24px;padding:34px 38px;color:#fff;background:radial-gradient(circle at 85% 15%,#f08a62 0,transparent 42%),linear-gradient(120deg,#681a0f,#b83a22)}
+.hero h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1.2px;line-height:1.1}
+.hero p{margin-top:9px;color:#ffe6de;max-width:560px}
+.stats{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.stats b{background:rgba(255,255,255,.15);border-radius:30px;padding:6px 14px;font-size:13px;font-weight:600}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;padding:22px 28px 50px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 28px rgba(60,25,15,.05)}
+.drop{display:block;width:100%;border:2px dashed #d9ccc6;border-radius:16px;padding:34px 16px;text-align:center;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--tint)}
+.drop .icon{width:54px;height:54px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
+.drop strong{display:block}.drop small{color:var(--soft)}
+.stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;touch-action:none;cursor:crosshair;user-select:none;border-radius:12px;overflow:hidden}
+.stage img{display:block;max-width:100%;max-height:340px;pointer-events:none}
+.box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.5);pointer-events:none}
+.hint{font-size:12px;color:var(--soft);text-align:center;margin:8px 0}
+.row{display:flex;gap:8px}.row button{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+.primary{width:100%;margin-top:12px;padding:13px;border-radius:13px;color:#fff;font-weight:700;background:linear-gradient(100deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(169,47,27,.25);transition:.2s}
+.primary:hover:not(:disabled){transform:translateY(-2px)}.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--soft);margin:20px 0 8px}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:30px;padding:6px 13px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:14px}.switch input{width:19px;height:19px;accent-color:var(--accent)}
+#quick{overflow-x:auto;flex-wrap:nowrap;padding-bottom:8px;margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{font-size:22px;letter-spacing:-.4px}.head p{font-size:13px;color:var(--soft)}
+.head select{width:auto;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden;animation:up .4s both;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(60,25,15,.13)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.open{display:block;width:100%;text-align:left}
+.pic{aspect-ratio:3/4;background:#fff;overflow:hidden}.pic img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.card:hover .pic img{transform:scale(1.06)}
+.info{padding:11px 13px 14px;border-top:1px solid var(--line)}
+.name{font-size:14px;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.meta{font-size:12px;color:var(--soft);margin-top:5px}
+.bar{height:5px;border-radius:5px;background:#f0e9e6;margin-top:9px}.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.badge{position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:rgba(28,23,22,.82);color:#fff;pointer-events:none}
+.heart{position:absolute;top:8px;right:8px;width:35px;height:35px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15);font-size:19px;color:#a99d98}
+.heart.on{color:var(--accent)}
+.stock{display:inline-block;margin-top:8px;font-size:11px;border-radius:20px;padding:2px 9px;background:#e5f4e9;color:#1c6a35}.stock.out{background:var(--tint);color:var(--accent)}
+.empty{grid-column:1/-1;text-align:center;border:2px dashed #ddd2cd;border-radius:20px;padding:80px 20px;color:var(--soft)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:5px}
+.skel{aspect-ratio:3/5;border-radius:17px;background:linear-gradient(100deg,#eee8e5 30%,#f9f6f4 50%,#eee8e5 70%);background-size:300% 100%;animation:shine 1.2s infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+dialog{margin:auto;border:0;border-radius:22px;width:min(780px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(25,12,8,.6);backdrop-filter:blur(3px)}
+.detail{display:grid;grid-template-columns:1fr 1fr}.detail .pic{aspect-ratio:3/4}
+.detail .side{padding:30px;display:flex;flex-direction:column;gap:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:14px}dt{color:var(--soft)}
+.close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#f3eeeb;font-size:20px;z-index:2}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;z-index:20;max-width:90vw}
+footer{text-align:center;font-size:12px;color:var(--soft);padding:0 20px 30px}
+@media(max-width:820px){header{flex-wrap:wrap;padding:10px 16px;justify-content:space-between}.textbar{order:3;flex-basis:100%;max-width:none}.hero{margin:14px 16px 0;padding:24px}main{grid-template-columns:minmax(0,1fr);padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Style<span>Lens</span></div>
+  <form class="textbar" id="textForm"><input id="text" placeholder="Search by words, e.g. black leather handbag" aria-label="Search by words" maxlength="200"><button>Search</button></form>
+  <button class="favbtn" id="favBtn" aria-pressed="false">♥ Saved (<span id="favCount">0</span>)</button>
+</header>
+<section class="hero">
+  <h1>See it. Snap it. Find it.</h1>
+  <p>Upload a photo of a fashion item and discover visually similar products.</p>
+  <div class="stats"><b id="sTotal">Loading catalogue…</b><b id="sCats" hidden></b><b>Fine-tuned CLIP model</b></div>
+</section>
+<main>
+  <aside class="panel">
+    <button class="drop" id="drop"><span class="icon">＋</span><strong>Drop a photo here</strong><small>or click to browse, or paste an image</small></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div id="editor" hidden>
+      <div class="stage" id="stage"><img id="preview" alt="Your photo"><div class="box" id="box" hidden></div></div>
+      <p class="hint">Drag on the photo to select one item</p>
+      <div class="row"><button id="reset">Use whole photo</button><button id="change">Change photo</button></div>
+    </div>
+    <button class="primary" id="go" disabled>Find similar products</button>
+    <h3>Category</h3><select id="category" aria-label="Category"><option value="All">All categories</option></select>
+    <h3>Gender</h3><div class="chips" id="genders"></div>
+    <h3>Results: <span id="kLabel">12</span></h3><input type="range" id="k" min="4" max="48" step="4" value="12" aria-label="Number of results">
+    <label class="switch" id="stockRow">In stock only (demo data)<input type="checkbox" id="stock"></label>
+  </aside>
+  <section>
+    <div class="chips" id="quick"></div>
+    <div class="head"><div><h2 id="title">Your matches</h2><p id="sub">Upload a photo, type some words or pick a popular category.</p></div>
+      <select id="sort" aria-label="Sort results" hidden><option value="best">Best match first</option><option value="name">Name A–Z</option></select></div>
+    <div class="grid" id="grid" aria-live="polite"><div class="empty"><b>Start your visual search</b>Your matching products will appear here.</div></div>
+  </section>
+</main>
+<footer>Student prototype. Stock status is simulated. Don't upload private or sensitive photos. Scores rank results; they are not probabilities.</footer>
+<dialog id="modal"><button class="close" id="close" aria-label="Close">×</button><div class="detail"><div class="pic"><img id="mImg" alt=""></div><div class="side"><h2 id="mName"></h2><dl id="mFacts"></dl><p class="meta" id="mQuality"></p><button class="primary" id="mSimilar">Show more like this</button><button class="favbtn" id="mSave"></button></div></div></dialog>
+<div id="toast" role="alert" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const state = {photo:null, crop:null, gender:'All', results:[], last:null, label:'Similarity', showSaved:false, request:0, current:null};
+const saved = new Map();
+try { JSON.parse(localStorage.getItem('saved') || '[]').forEach(i => saved.set(i.id, i)); } catch (e) {}
+let toastTimer;
+function toast(msg){ $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4000); }
+const imgUrl = id => 'img/' + id;
+
+function toggleSaved(item){
+  saved.has(item.id) ? saved.delete(item.id) : saved.set(item.id, item);
+  try { localStorage.setItem('saved', JSON.stringify([...saved.values()])); } catch (e) {}
+  $('favCount').textContent = saved.size; render();
+}
+function card(item, i){
+  const c = el('article','card'); c.style.animationDelay = Math.min(i,12)*40 + 'ms';
+  const open = el('button','open'), pic = el('div','pic'), img = el('img'), info = el('div','info');
+  img.src = imgUrl(item.id); img.alt = item.name; img.loading = 'lazy'; pic.append(img);
+  info.append(el('div','name',item.name), el('div','meta',[item.category,item.colour].filter(Boolean).join(' · ')));
+  if (!state.showSaved){
+    info.append(el('div','meta', state.label + ': ' + item.score.toFixed(2)));
+    const bar = el('div','bar'), fill = el('i'); fill.style.width = Math.max(0,Math.min(1,item.score))*100 + '%'; bar.append(fill); info.append(bar);
+  }
+  if (item.stock !== null) info.append(el('span','stock' + (item.stock ? '' : ' out'), item.stock ? 'In stock (demo)' : 'Out of stock (demo)'));
+  open.append(pic, info); open.onclick = () => showDetail(item);
+  const heart = el('button','heart' + (saved.has(item.id) ? ' on' : ''), '♥');
+  heart.setAttribute('aria-label', saved.has(item.id) ? 'Remove from saved' : 'Save product'); heart.onclick = () => toggleSaved(item);
+  c.append(open, heart);
+  if (!state.showSaved) c.append(el('span','badge','#' + (item.rank)));
+  return c;
+}
+function emptyBox(title, text){ const d = el('div','empty'); d.append(el('b','',title), document.createTextNode(text)); return d; }
+function render(){
+  const grid = $('grid'); grid.replaceChildren();
+  $('favBtn').classList.toggle('on', state.showSaved); $('favBtn').setAttribute('aria-pressed', state.showSaved);
+  let items = state.showSaved ? [...saved.values()] : [...state.results];
+  if (!state.showSaved && $('sort').value === 'name') items.sort((a,b) => a.name.localeCompare(b.name));
+  $('sort').hidden = state.showSaved || !items.length;
+  if (state.showSaved){ $('title').textContent = 'Saved products'; $('sub').textContent = saved.size + ' saved in this browser'; }
+  else { $('title').textContent = state.title || 'Your matches'; $('sub').textContent = state.subtitle || 'Upload a photo, type some words or pick a popular category.'; }
+  if (!items.length) grid.append(state.showSaved ? emptyBox('Nothing saved yet','Tap a heart to keep a product here.') : state.last ? emptyBox('No matches','Try other filters or words.') : emptyBox('Start your visual search','Your matching products will appear here.'));
+  else items.forEach((item,i) => grid.append(card(item,i)));
+}
+async function search(query, title){
+  const ticket = ++state.request;
+  state.last = {query, title}; state.showSaved = false;
+  $('title').textContent = 'Searching…'; $('sub').textContent = ''; $('sort').hidden = true;
+  $('grid').replaceChildren(...Array.from({length:8}, () => el('div','skel')));
+  const body = {...query, category:$('category').value, gender:state.gender, stockOnly:$('stock').checked, topK:+$('k').value};
+  try {
+    const res = await fetch('api/search', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Search failed');
+    if (ticket !== state.request) return;
+    state.label = query.mode === 'text' ? 'Words matched' : 'Similarity';
+    state.results = data.results.map((r,i) => ({...r, rank:i+1})); state.title = title;
+    state.subtitle = `${data.results.length} results from ${data.searched.toLocaleString()} products · search ${data.ms} ms (excludes pictures)`;
+  } catch (err) {
+    if (ticket !== state.request) return;
+    state.results = []; state.title = 'Search did not finish'; state.subtitle = 'Please try again.'; toast(err.message);
+  }
+  render();
+  if (innerWidth <= 820) $('title').scrollIntoView({behavior:'smooth'});
+}
+const rerun = () => { if (state.last) search(state.last.query, state.last.title); };
+
+function showDetail(item){
+  state.current = item;
+  $('mQuality').textContent = ''; $('mImg').onload = () => $('mQuality').textContent = $('mImg').naturalWidth > 100 ? 'Larger picture loaded' : 'Showing the small original picture';
+  $('mImg').src = imgUrl(item.id); $('mImg').alt = item.name; $('mName').textContent = item.name;
+  const facts = [['Category',item.category],['Colour',item.colour],['Gender',item.gender],['Product ID',item.id]];
+  if (item.stock !== null) facts.push(['Stock (demo)', item.stock ? 'In stock' : 'Out of stock']);
+  $('mFacts').replaceChildren(...facts.flatMap(([k,v]) => [el('dt','',k), el('dd','',String(v))]));
+  $('mSave').textContent = saved.has(item.id) ? '♥ Remove from saved' : '♡ Save product';
+  $('modal').showModal();
+}
+$('close').onclick = () => $('modal').close();
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').close(); };
+$('mSave').onclick = () => { toggleSaved(state.current); $('mSave').textContent = saved.has(state.current.id) ? '♥ Remove from saved' : '♡ Save product'; };
+$('mSimilar').onclick = () => { $('modal').close(); search({mode:'similar', id:state.current.id}, 'More like: ' + state.current.name); };
+
+function loadFile(file){
+  if (!file || !file.type.startsWith('image/')) return toast('Please choose an image file.');
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { state.photo = img; state.crop = null; $('preview').src = url; $('box').hidden = true; $('drop').hidden = true; $('editor').hidden = false; $('go').disabled = false; };
+  img.onerror = () => toast('This image format could not be opened. Try JPG or PNG.');
+  img.src = url;
+}
+$('drop').onclick = $('change').onclick = () => $('file').click();
+$('file').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+['dragover','drop'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+$('drop').ondragover = () => $('drop').classList.add('over'); $('drop').ondragleave = () => $('drop').classList.remove('over');
+document.addEventListener('drop', e => { $('drop').classList.remove('over'); if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => { const f = [...e.clipboardData.files][0]; if (f) loadFile(f); });
+
+let start = null;
+const point = e => { const r = $('preview').getBoundingClientRect(); return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]; };
+function drawBox(){ const c = state.crop; $('box').hidden = !c; if (c) Object.assign($('box').style, {left:c.x*100+'%', top:c.y*100+'%', width:c.w*100+'%', height:c.h*100+'%'}); }
+$('stage').onpointerdown = e => { start = point(e); $('stage').setPointerCapture(e.pointerId); };
+$('stage').onpointermove = e => { if (!start) return; const [x,y] = point(e); state.crop = {x:Math.min(x,start[0]), y:Math.min(y,start[1]), w:Math.abs(x-start[0]), h:Math.abs(y-start[1])}; drawBox(); };
+$('stage').onpointerup = $('stage').onpointercancel = () => { start = null; if (state.crop && (state.crop.w < .05 || state.crop.h < .05)) { state.crop = null; drawBox(); } };
+$('reset').onclick = () => { state.crop = null; drawBox(); };
+function photoData(){
+  const img = state.photo, c = state.crop || {x:0,y:0,w:1,h:1};
+  const sw = c.w*img.naturalWidth, sh = c.h*img.naturalHeight, scale = Math.min(1, 1000/Math.max(sw,sh));
+  const canvas = el('canvas'); canvas.width = Math.max(1,Math.round(sw*scale)); canvas.height = Math.max(1,Math.round(sh*scale));
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img, c.x*img.naturalWidth, c.y*img.naturalHeight, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', .95);
+}
+$('go').onclick = () => search({mode:'photo', image:photoData()}, 'Visually similar products');
+$('textForm').onsubmit = e => { e.preventDefault(); const t = $('text').value.trim(); if (t) search({mode:'text', text:t}, `Results for “${t}”`); else toast('Type a few words first.'); };
+$('favBtn').onclick = () => { state.showSaved = !state.showSaved; render(); };
+$('sort').onchange = render;
+$('k').oninput = () => $('kLabel').textContent = $('k').value;
+['k','category','stock'].forEach(id => $(id).addEventListener('change', () => { markQuick(); rerun(); }));
+function markQuick(){ [...$('quick').children].forEach(b => b.classList.toggle('on', b.dataset.v === $('category').value)); }
+function chip(label, value, on, click){ const b = el('button','chip' + (on ? ' on' : ''), label); b.dataset.v = value; b.onclick = click; return b; }
+
+(async () => {
+  $('favCount').textContent = saved.size;
+  try {
+    const meta = await (await fetch('api/meta')).json();
+    $('sTotal').textContent = meta.total.toLocaleString() + ' products';
+    $('sCats').textContent = meta.categories.length + ' categories'; $('sCats').hidden = false;
+    [...meta.categories].sort((a,b) => a[0].localeCompare(b[0])).forEach(([n,c]) => { const o = el('option','',`${n} (${c.toLocaleString()})`); o.value = n; $('category').append(o); });
+    ['All',...meta.genders].forEach(g => $('genders').append(chip(g, g, g === 'All', e => { state.gender = g; [...$('genders').children].forEach(b => b.classList.toggle('on', b.dataset.v === g)); rerun(); })));
+    meta.categories.slice(0,10).forEach(([n]) => $('quick').append(chip(n, n, false, () => { $('category').value = n; markQuick(); $('text').value = ''; search({mode:'text', text:n}, 'Browse: ' + n); })));
+    $('stockRow').hidden = !meta.hasStock;
+  } catch (e) { toast('Could not load the catalogue. Is the app still running?'); }
+})();
+</script>
+</body>
+</html>
