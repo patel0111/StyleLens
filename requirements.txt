@@ -1,0 +1,6 @@
+
+transformers
+numpy
+pandas
+pillow
+kagglehub
