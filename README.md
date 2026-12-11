@@ -37,3 +37,8 @@
 
 GITHUB REPOSITORY LINK:
     https://github.com/patel0111/StyleLens
+
+DOWNLOADING MODEL AND DATASET
+1. Download fashion_app_data.zip from release.
+2. Extract the zip file.
+3. Place the fashion_app_data folder inside the Stylelens application directory.
