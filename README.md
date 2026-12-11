@@ -42,3 +42,4 @@ DOWNLOADING MODEL AND DATASET
 1. Download fashion_app_data.zip from release.
 2. Extract the zip file.
 3. Place the fashion_app_data folder inside the Stylelens application directory.
+4. while running the project upload the Stylelens_v3.zip file to the goole colab. (NOTE: Do not extract Stylelens_v3.zip just need to upload the file to colab)
